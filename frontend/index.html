@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="Excel 函数学习应用 - 快速掌握 Excel 函数，提供搜索、详解和练习功能">
+    <meta name="keywords" content="Excel, 函数, 学习, 教程, 练习">
+
+    <!-- H5移动端优化 -->
+    <meta name="format-detection" content="telephone=no, email=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Excel学习">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <title>Excel 函数学习应用</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- 样式 -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- 头部 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">fx</div>
+                    <span>Excel 函数学习</span>
+                </div>
+                <nav class="nav">
+                    <a href="#" class="nav-link active" data-page="functions">函数库</a>
+                    <a href="#" class="nav-link" data-page="practice">练习模式</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="main">
+        <div class="container">
+            <!-- 函数库页面 -->
+            <div id="functions-page" class="page active">
+                <!-- 搜索区域 -->
+                <section class="search-section">
+                    <div class="search-box">
+                        <div class="search-input-wrapper">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" id="searchInput" placeholder="搜索函数名称、中文名或功能描述...">
+                        </div>
+
+                        <div class="filters">
+                            <div class="filter-group">
+                                <label class="filter-label">分类</label>
+                                <select class="filter-select" id="categoryFilter">
+                                    <option value="">全部分类</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label class="filter-label">难度</label>
+                                <select class="filter-select" id="difficultyFilter">
+                                    <option value="">全部难度</option>
+                                    <option value="初级">初级</option>
+                                    <option value="中级">中级</option>
+                                    <option value="高级">高级</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label class="filter-label">排序</label>
+                                <select class="filter-select" id="sortFilter">
+                                    <option value="default">默认顺序</option>
+                                    <option value="name_asc">名称 (A-Z)</option>
+                                    <option value="name_desc">名称 (Z-A)</option>
+                                    <option value="difficulty_asc">难度 (低->高)</option>
+                                    <option value="difficulty_desc">难度 (高->低)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 函数列表 -->
+                <section class="functions-section">
+                    <div id="functionsGrid" class="functions-grid">
+                        <!-- 函数卡片将通过 JavaScript 动态生成 -->
+                    </div>
+
+                    <!-- 分页控件 -->
+                    <div class="pagination-container" id="paginationContainer">
+                        <div class="pagination-info">
+                            <div class="filter-group">
+                                <label class="filter-label">每页显示</label>
+                                <select class="filter-select" id="pageSizeSelect">
+                                    <option value="12">12 条</option>
+                                    <option value="24">24 条</option>
+                                    <option value="36">36 条</option>
+                                    <option value="48">48 条</option>
+                                    <option value="100">100 条</option>
+                                </select>
+                            </div>
+                            <div class="pagination-stats">
+                                显示 <span id="pageStart">0</span> - <span id="pageEnd">0</span> 条，共 <span
+                                    id="totalCount">0</span> 条
+                            </div>
+                        </div>
+
+                        <div class="pagination-controls" id="paginationControls">
+                            <!-- 分页按钮将通过 JavaScript 动态生成 -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 练习模式页面 -->
+            <div id="practice-page" class="page" style="display: none;">
+                <section class="practice-section">
+                    <!-- 用户信息区域 -->
+                    <div class="user-info-bar" id="userInfoBar">
+                        <div class="user-welcome" id="userWelcome">
+                            <span class="user-icon">👤</span>
+                            <span id="usernameDisplay">未登录</span>
+                        </div>
+                        <div class="user-actions">
+                            <button class="btn btn-secondary btn-sm" id="changePasswordBtn" style="display: none;">
+                                🔑 修改密码
+                            </button>
+                            <button class="btn btn-secondary btn-sm" id="logoutBtn" style="display: none;">
+                                🚪 退出登录
+                            </button>
+                            <button class="btn btn-primary btn-sm" id="showLoginBtn">
+                                🔐 登录/注册
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="practice-header">
+                        <h2 class="practice-title">📝 函数练习</h2>
+                        <div class="stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="totalAttempts">0</div>
+                                <div class="stat-label">总练习</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="correctCount">0</div>
+                                <div class="stat-label">正确</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="accuracy">0%</div>
+                                <div class="stat-label">正确率</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filters" style="margin-bottom: 1.5rem;">
+                        <div class="filter-group">
+                            <label class="filter-label">难度选择</label>
+                            <select class="filter-select" id="practiceDifficulty">
+                                <option value="">随机难度</option>
+                                <option value="初级">初级</option>
+                                <option value="中级">中级</option>
+                                <option value="高级">高级</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">&nbsp;</label>
+                            <button class="btn btn-primary" id="loadQuestionBtn">
+                                🎲 加载新题目
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="questionContainer">
+                        <!-- 题目将通过 JavaScript 动态生成 -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- 函数详情模态框 -->
+    <div id="functionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 详情内容将通过 JavaScript 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录/注册模态框 -->
+    <div id="authModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 id="authModalTitle">登录账号</h2>
+                <button class="modal-close" id="closeAuthModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- 登录表单 -->
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-input" id="loginUsername" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="请输入密码" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-block">登录</button>
+                    </div>
+                    <div class="form-footer">
+                        <p>还没有账号？<a href="#" id="showRegisterForm" class="link">立即注册</a></p>
+                    </div>
+                </form>
+
+                <!-- 注册表单 -->
+                <form id="registerForm" class="auth-form" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-input" id="registerUsername" placeholder="3-20个字符，仅字母数字下划线"
+                            required>
+                        <small class="form-hint">用户名将作为您的唯一标识</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <input type="password" class="form-input" id="registerPassword" placeholder="6-50个字符" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">确认密码</label>
+                        <input type="password" class="form-input" id="registerPasswordConfirm" placeholder="请再次输入密码"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">邮箱（可选）</label>
+                        <input type="email" class="form-input" id="registerEmail" placeholder="用于找回密码">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-block">注册</button>
+                    </div>
+                    <div class="form-footer">
+                        <p>已有账号？<a href="#" id="showLoginForm" class="link">立即登录</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 修改密码模态框 -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>修改密码</h2>
+                <button class="modal-close" id="closeChangePasswordModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm" class="auth-form">
+                    <div class="form-group">
+                        <label class="form-label">旧密码</label>
+                        <input type="password" class="form-input" id="oldPassword" placeholder="请输入当前密码" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">新密码</label>
+                        <input type="password" class="form-input" id="newPassword" placeholder="6-50个字符" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">确认新密码</label>
+                        <input type="password" class="form-input" id="newPasswordConfirm" placeholder="请再次输入新密码"
+                            required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-block">确认修改</button>
+                        <button type="button" class="btn btn-secondary btn-block" id="cancelChangePassword">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/practice.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+
+</html>

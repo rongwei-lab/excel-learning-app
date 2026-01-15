@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel 函数管理后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Admin</h2>
+            </div>
+            <nav>
+                <a href="index.html" class="nav-item">
+                    <span>← 返回前台</span>
+                </a>
+                <a href="#" class="nav-item active">
+                    <span>函数管理</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h1>函数列表</h1>
+                <div class="actions" style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="logout()" title="退出登录">
+                        🚪 退出
+                    </button>
+                    <input type="file" id="importFile" accept=".xlsx" style="display: none;">
+                    <button class="btn btn-secondary" onclick="downloadTemplate()" title="下载导入模板">
+                        📥 下载模板
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportData()" title="导出所有函数数据">
+                        📤 导出数据
+                    </button>
+                    <button class="btn btn-warning" onclick="document.getElementById('importFile').click()"
+                        title="从JSON文件导入函数">
+                        🔄 导入数据
+                    </button>
+                    <button class="btn btn-primary" id="addFunctionBtn">
+                        + 新增函数
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <div class="card table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>函数名</th>
+                                <th>中文名</th>
+                                <th>分类</th>
+                                <th>难度</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="functionsTableBody">
+                            <!-- 动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 编辑/新增模态框 -->
+    <div class="modal" id="functionModal">
+        <div class="modal-content admin-modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">新增函数</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="functionForm">
+                    <input type="hidden" id="functionId">
+
+                    <!-- 基本信息 -->
+                    <div class="form-section">
+                        <h3>基本信息</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>英文名称</label>
+                                <input type="text" name="name" required placeholder="如: SUM">
+                            </div>
+                            <div class="form-group">
+                                <label>中文名称</label>
+                                <input type="text" name="name_cn" required placeholder="如: 求和">
+                            </div>
+                            <div class="form-group">
+                                <label>分类</label>
+                                <select name="category" required>
+                                    <option value="数学函数">数学函数</option>
+                                    <option value="文本函数">文本函数</option>
+                                    <option value="逻辑函数">逻辑函数</option>
+                                    <option value="日期函数">日期函数</option>
+                                    <option value="统计函数">统计函数</option>
+                                    <option value="查找与引用">查找与引用</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>难度</label>
+                                <select name="difficulty" required>
+                                    <option value="初级">初级</option>
+                                    <option value="中级">中级</option>
+                                    <option value="高级">高级</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>语法格式</label>
+                                <input type="text" name="syntax" required placeholder="=SUM(number1, [number2], ...)">
+                            </div>
+                            <div class="form-group full-width">
+                                <label>功能描述</label>
+                                <textarea name="description" required rows="2"></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>注意事项 (选填)</label>
+                                <textarea name="notes" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 参数列表 -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3>函数参数</h3>
+                            <button type="button" class="btn btn-sm btn-secondary" onclick="addParamRow()">+
+                                添加参数</button>
+                        </div>
+                        <div id="paramsContainer">
+                            <!-- 动态参数行 -->
+                        </div>
+                    </div>
+
+                    <!-- 示例列表 -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3>使用示例</h3>
+                            <button type="button" class="btn btn-sm btn-secondary" onclick="addExampleRow()">+
+                                添加示例</button>
+                        </div>
+                        <div id="examplesContainer">
+                            <!-- 动态示例行 -->
+                        </div>
+                    </div>
+
+                    <!-- 练习题 -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h3>练习题目</h3>
+                            <button type="button" class="btn btn-sm btn-secondary" onclick="addQuestionRow()">+
+                                添加题目</button>
+                        </div>
+                        <div id="questionsContainer">
+                            <!-- 动态题目行 -->
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录模态框 -->
+    <div class="modal" id="loginModal" style="display: flex;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>管理员登录</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>请输入管理员密钥</label>
+                    <input type="password" id="adminSecret" class="form-input" placeholder="请输入管理员密钥">
+                </div>
+                <button class="btn btn-primary full-width" onclick="verifyAdmin()">进入后台</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+
+</html>
