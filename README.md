@@ -1,6 +1,22 @@
 # Excel 函数学习应用
 
-一个功能完整、界面美观的 Excel 函数学习 Web 应用，支持函数搜索、详细解析和实战练习。
+<div align="center">
+
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
+![Docker](https://img.shields.io/badge/docker-ready-brightgreen.svg)
+![Node](https://img.shields.io/badge/node-%3E%3D14.0.0-brightgreen.svg)
+![MySQL](https://img.shields.io/badge/mysql-8.0-blue.svg)
+
+**一个功能完整、界面美观的 Excel 函数学习 Web 应用**
+
+支持函数搜索、详细解析和实战练习 | 现代化深色主题 | Docker 一键部署
+
+[功能特性](#-功能特性) • [快速开始](#-快速开始) • [部署文档](#-部署文档) • [贡献指南](CONTRIBUTING.md) • [更新日志](CHANGELOG.md)
+
+</div>
+
+---
 
 ## ✨ 功能特性
 
