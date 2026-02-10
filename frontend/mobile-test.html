@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>移动端适配测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .value {
+            color: #333;
+            font-family: monospace;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status.good {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.bad {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .test-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .test-btn {
+            padding: 15px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .test-btn:active {
+            transform: scale(0.95);
+            background: #4f46e5;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .info-box {
+                padding: 15px;
+            }
+
+            .info-item {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .test-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="test-container">
+        <h1>📱 移动端适配测试</h1>
+
+        <div class="info-box">
+            <h3 style="margin-bottom: 15px;">设备信息</h3>
+            <div class="info-item">
+                <span class="label">屏幕宽度</span>
+                <span class="value" id="screenWidth">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">屏幕高度</span>
+                <span class="value" id="screenHeight">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">视口宽度</span>
+                <span class="value" id="viewportWidth">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">视口高度</span>
+                <span class="value" id="viewportHeight">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">设备像素比</span>
+                <span class="value" id="devicePixelRatio">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">方向</span>
+                <span class="value" id="orientation">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">触摸支持</span>
+                <span class="value" id="touchSupport">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">用户代理</span>
+                <span class="value" id="userAgent" style="font-size: 11px; word-break: break-all;">-</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3 style="margin-bottom: 15px;">适配状态</h3>
+            <div class="info-item">
+                <span class="label">设备类型</span>
+                <span class="value" id="deviceType">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">布局断点</span>
+                <span class="value" id="breakpoint">-</span>
+            </div>
+            <div class="info-item">
+                <span class="label">推荐体验</span>
+                <span class="value" id="recommendation">-</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3 style="margin-bottom: 15px;">快速测试</h3>
+            <div class="test-buttons">
+                <button class="test-btn" onclick="window.location.href='index.html'">
+                    🏠 主页
+                </button>
+                <button class="test-btn" onclick="window.location.href='index.html#practice'">
+                    📝 练习模式
+                </button>
+                <button class="test-btn" onclick="window.location.href='admin.html'">
+                    ⚙️ 后台管理
+                </button>
+                <button class="test-btn" onclick="testTouch()">
+                    👆 触摸测试
+                </button>
+            </div>
+        </div>
+
+        <div class="info-box" id="touchTest" style="display: none;">
+            <h3 style="margin-bottom: 15px;">触摸测试区域</h3>
+            <div style="background: #e0e7ff; padding: 40px; border-radius: 8px; text-align: center; user-select: none;">
+                <p style="color: #4338ca; font-size: 18px; margin-bottom: 10px;">
+                    点击这里测试触摸反馈
+                </p>
+                <p id="touchCount" style="color: #6366f1; font-size: 24px; font-weight: bold;">
+                    点击次数: 0
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let touchCounter = 0;
+
+        function updateDeviceInfo() {
+            // 屏幕信息
+            document.getElementById('screenWidth').textContent = screen.width + 'px';
+            document.getElementById('screenHeight').textContent = screen.height + 'px';
+            document.getElementById('viewportWidth').textContent = window.innerWidth + 'px';
+            document.getElementById('viewportHeight').textContent = window.innerHeight + 'px';
+            document.getElementById('devicePixelRatio').textContent = window.devicePixelRatio;
+
+            // 方向
+            const orientation = window.innerWidth > window.innerHeight ? '横屏' : '竖屏';
+            document.getElementById('orientation').textContent = orientation;
+
+            // 触摸支持
+            const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            document.getElementById('touchSupport').innerHTML = hasTouch ?
+                '<span class="status good">支持</span>' :
+                '<span class="status bad">不支持</span>';
+
+            // 用户代理
+            document.getElementById('userAgent').textContent = navigator.userAgent;
+
+            // 设备类型判断
+            const width = window.innerWidth;
+            let deviceType, breakpoint, recommendation;
+
+            if (width <= 480) {
+                deviceType = '小屏手机';
+                breakpoint = '≤ 480px';
+                recommendation = '单列布局，大字体';
+            } else if (width <= 768) {
+                deviceType = '手机';
+                breakpoint = '≤ 768px';
+                recommendation = '单列布局，优化触摸';
+            } else if (width <= 1024) {
+                deviceType = '平板';
+                breakpoint = '≤ 1024px';
+                recommendation = '2-3列布局';
+            } else {
+                deviceType = '桌面';
+                breakpoint = '> 1024px';
+                recommendation = '多列布局，完整功能';
+            }
+
+            document.getElementById('deviceType').textContent = deviceType;
+            document.getElementById('breakpoint').textContent = breakpoint;
+            document.getElementById('recommendation').textContent = recommendation;
+        }
+
+        function testTouch() {
+            const touchTest = document.getElementById('touchTest');
+            touchTest.style.display = touchTest.style.display === 'none' ? 'block' : 'none';
+
+            if (touchTest.style.display === 'block') {
+                const testArea = touchTest.querySelector('div');
+                testArea.onclick = () => {
+                    touchCounter++;
+                    document.getElementById('touchCount').textContent = '点击次数: ' + touchCounter;
+                    testArea.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        testArea.style.transform = 'scale(1)';
+                    }, 100);
+                };
+            }
+        }
+
+        // 初始化
+        updateDeviceInfo();
+
+        // 监听窗口变化
+        window.addEventListener('resize', updateDeviceInfo);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(updateDeviceInfo, 100);
+        });
+    </script>
+</body>
+
+</html>

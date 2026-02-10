@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台密码测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .test-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔐 后台管理密码测试工具</h1>
+
+    <div class="test-box">
+        <h2>1. 测试后端连接</h2>
+        <button onclick="testBackend()">测试后端健康检查</button>
+        <div id="backendResult"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>2. 测试管理员验证</h2>
+        <p>
+            <label>密码: </label>
+            <input type="text" id="testPassword" value="Sorl1111" placeholder="输入密码">
+        </p>
+        <button onclick="testAdminVerify()">测试验证</button>
+        <div id="verifyResult"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>3. 测试不同密码</h2>
+        <button onclick="testWrongPassword()">测试错误密码</button>
+        <div id="wrongResult"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>4. 查看当前配置</h2>
+        <button onclick="showConfig()">显示配置信息</button>
+        <div id="configResult"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = '/api';
+
+        async function testBackend() {
+            const resultDiv = document.getElementById('backendResult');
+            resultDiv.innerHTML = '<p>测试中...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/../health`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<div class="result success">✅ 后端连接成功！\n${JSON.stringify(data, null, 2)}</div>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ 后端连接失败！\n${error.message}</div>`;
+            }
+        }
+
+        async function testAdminVerify() {
+            const password = document.getElementById('testPassword').value;
+            const resultDiv = document.getElementById('verifyResult');
+            resultDiv.innerHTML = '<p>验证中...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/verify`, {
+                    method: 'POST',
+                    headers: {
+                        'x-admin-token': password
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="result success">✅ 密码正确！\n状态码: ${response.status}\n响应: ${JSON.stringify(data, null, 2)}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">❌ 密码错误！\n状态码: ${response.status}\n响应: ${JSON.stringify(data, null, 2)}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ 请求失败！\n${error.message}</div>`;
+            }
+        }
+
+        async function testWrongPassword() {
+            const resultDiv = document.getElementById('wrongResult');
+            resultDiv.innerHTML = '<p>测试中...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/verify`, {
+                    method: 'POST',
+                    headers: {
+                        'x-admin-token': 'wrongpassword123'
+                    }
+                });
+
+                const data = await response.json();
+                resultDiv.innerHTML = `<div class="result ${response.ok ? 'success' : 'error'}">状态码: ${response.status}\n响应: ${JSON.stringify(data, null, 2)}</div>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ 请求失败！\n${error.message}</div>`;
+            }
+        }
+
+        function showConfig() {
+            const resultDiv = document.getElementById('configResult');
+            const config = {
+                'API_BASE_URL': API_BASE_URL,
+                '当前页面URL': window.location.href,
+                '后端API地址': window.location.origin + API_BASE_URL,
+                '默认密码': 'Sorl1111',
+                '浏览器': navigator.userAgent
+            };
+            resultDiv.innerHTML = `<div class="result success">${JSON.stringify(config, null, 2)}</div>`;
+        }
+    </script>
+</body>
+
+</html>
